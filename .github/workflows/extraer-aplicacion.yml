@@ -1,19 +1,13 @@
-name: Extraer aplicacion SITA
+name: Limpiar archivos cargados por error
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/extraer-aplicacion.yml"
-      - "Aplicacion.zip"
 
 permissions:
   contents: write
 
 jobs:
-  extraer:
+  limpiar:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar repositorio
@@ -21,39 +15,15 @@ jobs:
         with:
           ref: main
 
-      - name: Extraer Aplicacion.zip de forma segura
+      - name: Eliminar archivos y carpetas cargados
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-
-          archivo = Path("Aplicacion.zip")
-          destino = Path("Aplicacion").resolve()
-          destino.mkdir(parents=True, exist_ok=True)
-
-          with ZipFile(archivo) as z:
-              for item in z.infolist():
-                  salida = (destino / item.filename).resolve()
-                  if salida != destino and destino not in salida.parents:
-                      raise SystemExit(f"Ruta no permitida dentro del ZIP: {item.filename}")
-                  if item.is_dir():
-                      salida.mkdir(parents=True, exist_ok=True)
-                  else:
-                      salida.parent.mkdir(parents=True, exist_ok=True)
-                      with z.open(item) as origen, salida.open("wb") as fin:
-                          fin.write(origen.read())
-
-          print("Extraccion terminada.")
-          PY
-
-      - name: Publicar archivos extraidos en GitHub
-        run: |
+          git rm -r --ignore-unmatch Aplicacion Aplicacion.zip
+          git rm --ignore-unmatch .github/workflows/extraer-aplicacion.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Aplicacion
           if git diff --cached --quiet; then
-            echo "No hay archivos nuevos para publicar."
+            echo "No hay archivos para eliminar."
           else
-            git commit -m "Extraer archivos de Aplicacion.zip"
+            git commit -m "Eliminar archivos cargados por error"
             git push origin HEAD:main
           fi
