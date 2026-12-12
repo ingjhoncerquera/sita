@@ -2,6 +2,12 @@ name: Extraer aplicacion SITA
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/extraer-aplicacion.yml"
+      - "Aplicacion.zip"
 
 permissions:
   contents: write
